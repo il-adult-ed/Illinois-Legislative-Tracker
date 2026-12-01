@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Illinois Adult Education Tracker (snapshot 2026-11-30)</title>
+<title>Illinois Adult Education Tracker (snapshot 2026-12-01)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
@@ -199,7 +199,7 @@ function render(){
   const active=document.activeElement; focusId=active&&active.id?active.id:null; const sel=active&&active.selectionStart;
   let html='';
   if(S.err) html+=`<div class="banner warn">${esc(S.err)}</div>`;
-  if(S.db&&!S.canWrite) html+=`<div class="banner">Read-only snapshot as of <b>November 30, 2026</b>, shared by IACEA. Data comes from ICCB, NAFTAE, LegiScan, Open States, Congress.gov, the Census Bureau and BLS.</div>`;
+  if(S.db&&!S.canWrite) html+=`<div class="banner">Read-only snapshot as of <b>December 1, 2026</b>, shared by IACEA. Data comes from ICCB, NAFTAE, LegiScan, Open States, Congress.gov, the Census Bureau and BLS.</div>`;
   html+=VIEWS[view()]();
   if(SRC[view()]) html+=`<div class="card" style="margin-top:22px;background:var(--soft)"><div class="small" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Sources for this page</div>${['need','dashboard','funding','enrollment'].includes(view())?'<div class="small muted" style="margin-bottom:6px">The small numbers on each box and column heading above match the numbered sources below.</div>':''}<ol style="margin:0;padding-left:20px">${SRC[view()].map(s=>`<li class="small" style="margin-bottom:4px">${s}</li>`).join('')}</ol></div>`;
   $('#main').innerHTML=html;
@@ -629,7 +629,21 @@ function vNeed(){
   rows=sortRows('need',rows,{area:r=>r.area,apc:r=>Number(r.apc),pop:r=>r.adultPop,nohs:r=>r.noHs,pct:r=>r.pctNoHs,imm:r=>r.immigrants,eng:r=>r.notSpeakEnglishWell,pov:r=>r.poverty,un:r=>r.unemploymentRate,risk:r=>r.atRisk,fund:r=>r.fund,per:r=>r.per,stu:r=>r.stu,msg:r=>r.msgR==null?-1:r.msgR,ch:r=>r.chA==null?-1:r.chA});
   const tot=rows.reduce((a,r)=>({risk:a.risk+r.atRisk,fund:a.fund+r.fund}),{risk:0,fund:0});
   const pct=v=>(v*100).toFixed(1)+'%';
-  return `<div class="banner">How much need each adult ed planning area has, next to the money it gets. Each <b>Area Planning Council (APC)</b> matches one community college district; all providers in that area (colleges, community groups, schools) plan services together. <b>At risk</b> = ICCB's count of adults with less than a 9th-grade education, plus adults who reached 9th grade or higher but have no diploma, plus immigrants (<b>No HS diploma</b> combines the first two). <b>$ per at-risk adult</b> = FY27 AEFLA grants to providers in the area divided by the at-risk count. Click a column to sort.</div>
+  const NDEF=[['Area Planning Council (APC)','Each APC matches one community college district. All providers in that area (colleges, community groups, schools) plan adult ed services together.'],['At risk<sup>1</sup>','ICCB\'s count of adults with less than a 9th-grade education, plus adults who reached 9th grade or higher but have no diploma, plus immigrants.'],['No HS diploma<sup>1</sup>','The first two groups in the at-risk count combined: adults without a high school diploma.'],['$ per at-risk adult<sup>3</sup>','FY27 AEFLA grants to providers in the area divided by the at-risk count.'],['Adult ed students (FY25)<sup>2</sup>','Everyone enrolled in FY2025 at every ICCB-funded provider in the area, from ICCB\'s Adult Education program dashboard.'],['Skill gains (FY25)<sup>2</sup>','Share of those students who moved up an educational level or earned a credential. <span style="color:var(--green)">Green</span> meets the state target of 41%; <span style="color:var(--red)">red</span> is below it.'],['College adult ed credit hours<sup>4</sup>','Hours each community college claimed in ICCB\'s ABE/ASE category in FY2025. Colleges only.']];
+  return `<div class="card" style="margin-bottom:14px">
+   <div style="font-weight:700;font-size:16px">Level of need by planning area</div>
+   <div class="small muted" style="margin-top:2px">How much need each adult ed planning area has, next to the money it gets · ICCB Index of Need Tables 2025, FY27 grant allocations and FY2025 program results</div>
+   <div class="small" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px">What this page shows</div>
+   <ul style="margin:0;padding-left:20px">
+    <li style="margin-bottom:4px"><b>Need:</b> adults without a diploma, immigrants, limited English, poverty and unemployment in each area</li>
+    <li style="margin-bottom:4px"><b>Money:</b> FY27 AEFLA grants in each area and dollars per at-risk adult</li>
+    <li style="margin-bottom:4px"><b>Results:</b> FY2025 students served and skill gains</li>
+    <li><b>Sorting:</b> click any column heading in the table</li>
+   </ul>
+   <details open style="margin-top:12px"><summary class="small" style="cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">How to read the numbers</summary>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px;margin-top:10px">${NDEF.map(([t,d])=>`<div><div style="font-weight:700">${t}</div><div class="small muted" style="margin-top:2px">${d}</div></div>`).join('')}</div>
+   </details>
+  </div>
   <div class="grid k4">
    <div class="card stat"><div class="n">${fmt(N.statewide.atRisk)}</div><div class="l">Illinois adults at risk<sup>1</sup></div></div>
    <div class="card stat"><div class="n">${fmt(N.statewide.notSpeakEnglishWell)}</div><div class="l">Adults who don't speak English well<sup>1</sup></div></div>
